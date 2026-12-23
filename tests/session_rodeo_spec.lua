@@ -152,7 +152,7 @@ describe("rodeo session backend", function()
       local s = session({ FOO = "a b" })
       assert.is_nil(s:start())
       assert.are.same(
-        vim.list_extend(vim.deepcopy(case.cmd), { "--cwd", "/tmp", "--no-focus", "--env", "FOO=a b" }),
+        vim.list_extend(vim.deepcopy(case.cmd), { "--cwd", "/tmp", "--focus", "--env", "FOO=a b" }),
         calls[2]
       )
       assert.are.same({ { "rodeo", "pane", "run", "p2", [[ exec '/bin/claude' 'it'\''s']] } }, execs)

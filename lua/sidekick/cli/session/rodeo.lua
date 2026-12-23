@@ -58,7 +58,7 @@ function M:start()
     cmd = { "pane", "split", current, "--direction", mux.split.vertical and "right" or "down" }
     vim.list_extend(cmd, { "--ratio", ("%.2f"):format(ratio) })
   end
-  vim.list_extend(cmd, { "--cwd", self.cwd, "--no-focus" })
+  vim.list_extend(cmd, { "--cwd", self.cwd, "--focus" })
 
   local argv = vim.deepcopy(self.tool.cmd)
   local exe = vim.fn.exepath(argv[1]) -- the shell may have a different PATH

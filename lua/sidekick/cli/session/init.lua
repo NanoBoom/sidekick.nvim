@@ -127,6 +127,11 @@ function M.setup()
       M.register(name, require(mod))
     end
   end
+  -- only register rodeo when configured, since using its cli may start a background server
+  local mux = Config.cli.mux
+  if mux.enabled and mux.backend == "rodeo" and vim.fn.executable("rodeo") == 1 then
+    M.register("rodeo", require("sidekick.cli.session.rodeo"))
+  end
   M.register("terminal", require("sidekick.cli.terminal"))
 end
 

@@ -20,7 +20,7 @@ without leaving your editor.
   - 📦 **Pre-configured for Popular Tools**: Out-of-the-box support for Claude, Gemini, Grok, Codex, Copilot CLI, and more.
   - ✨ **Context-Aware Prompts**: Automatically include file content, cursor position, and diagnostics in your prompts.
   - 📝 **Prompt Library**: A library of pre-defined prompts for common tasks like explaining code, fixing issues, or writing tests.
-  - 🔄 **Session Persistence**: Keep your CLI sessions alive with `tmux`, `zellij`, and `herdr` integration.
+  - 🔄 **Session Persistence**: Keep your CLI sessions alive with `tmux`, `zellij`, `herdr`, and `rodeo` integration.
   - 📂 **Automatic File Watching**: Automatically reloads files in Neovim when they are modified by AI tools.
 
 - **🔌 Extensible and Customizable**
@@ -245,7 +245,7 @@ local defaults = {
     enabled = function(buf)
       return vim.g.sidekick_nes ~= false and vim.b.sidekick_nes ~= false
     end,
-    debounce = 100,
+    debounce = 300,
     trigger = {
       -- events that trigger sidekick next edit suggestions
       events = { "ModeChanged i:n", "TextChanged", "User SidekickNesDone" },
@@ -316,7 +316,7 @@ local defaults = {
       nav = nil,
     },
     ---@class sidekick.cli.Mux
-    ---@field backend? "tmux"|"zellij"|"herdr" Multiplexer backend to persist CLI sessions
+    ---@field backend? "tmux"|"zellij"|"herdr"|"rodeo" Multiplexer backend to persist CLI sessions
     mux = {
       backend = vim.env.HERDR_ENV == "1" and "herdr" or vim.env.ZELLIJ and "zellij" or "tmux", -- default to tmux unless herdr/zellij is detected
       enabled = false,
@@ -325,6 +325,7 @@ local defaults = {
       -- split: when run inside a terminal multiplexer, new sessions will be created in a new split
       -- NOTE: zellij only supports `terminal`
       -- NOTE: herdr maps `window` to a tab and only supports fractional `split.size`
+      -- NOTE: rodeo only supports `split` (default) and `window`
       create = "terminal", ---@type "terminal"|"window"|"split"
       split = {
         vertical = true, -- vertical or horizontal split
@@ -338,6 +339,7 @@ local defaults = {
     --- For default configs, see https://github.com/folke/sidekick.nvim/tree/main/sk/cli
     ---@type table<string, sidekick.cli.Config|{}>
     tools = {
+      agy      = {},
       aider    = {},
       amazon_q = {},
       claude   = {},
@@ -350,6 +352,7 @@ local defaults = {
       opencode = {},
       pi       = {},
       qwen     = {},
+      zaly     = {},
     },
     --- Add custom context. See `lua/sidekick/context/init.lua`
     ---@type table<string, sidekick.context.Fn>
@@ -482,7 +485,8 @@ require("sidekick.nes").toggle()
 
 
 ```lua
-require("sidekick.nes").update()
+---@param ev? vim.api.keyset.create_autocmd.callback_args
+require("sidekick.nes").update(ev)
 ```
 
 </td></tr>
@@ -928,14 +932,14 @@ Use them together for the complete experience!
 
 ### Terminal sessions not persisting?
 
-Make sure you have tmux, zellij, or Herdr installed and enable the multiplexer:
+Make sure you have tmux, zellij, Herdr, or [rodeo](https://github.com/lukeed/rodeo) installed and enable the multiplexer:
 
 ```lua
 opts = {
   cli = {
     mux = {
       enabled = true,
-      backend = "tmux", -- or "zellij" / "herdr"
+      backend = "tmux", -- or "zellij" / "herdr" / "rodeo"
     },
   },
 }
